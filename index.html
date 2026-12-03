@@ -108,7 +108,7 @@ input[type=text]{font:inherit;font-size:16px;width:100%;padding:8px;border:1px s
 <div class="f"><span>アイコン画像</span><input type="file" id="p-img" accept="image/*"> <button class="btn sub hide" id="p-imgdel" style="font-size:15px;padding:4px 20px 4px 14px">画像を外す</button></div>
 <button class="btn" id="mk">画像を作る</button>
 <div id="out"></div>
-<div class="row hide" id="outbtn"><button class="btn sub" id="share">共有・保存</button><a class="btn sub" id="dl" download="gnosia-status.png" style="text-decoration:none">ダウンロード</a></div>
+<div class="row hide" id="outbtn"><button class="btn sub" id="share">共有・保存</button><a class="btn sub" id="xshare" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Xで共有</a><a class="btn sub" id="dl" download="gnosia-status.png" style="text-decoration:none">ダウンロード</a></div>
 <p class="small hide" id="outhint">スマートフォンでは、画像を長押しして保存できます。</p>
 </div>
 
@@ -345,7 +345,7 @@ async function doMake(){
  try{const cv=await makeImage(curTab===0?'desc':'char');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));lastBlob=blob;const url=URL.createObjectURL(blob);
   out.innerHTML='';const im=new Image();im.src=url;im.alt='診断結果の画像';out.appendChild(im);
-  $('dl').href=url;$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
+  $('dl').href=url;const shareUrl=window.location.href.split('#')[0];const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:shareUrl}).toString();$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
  }catch(e){out.textContent='シネキャプションを読み込めなかったため、画像を作成できません。フォントファイルを確認してください。';}
 }
 $('share').onclick=async()=>{try{const f=new File([lastBlob],'gnosia-status.png',{type:'image/png'});
