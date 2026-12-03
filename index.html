@@ -75,11 +75,12 @@
 <div class="f"><span>アイコン画像</span><input type="file" id="p-img" accept="image/*"> <button class="btn sub hide" id="p-imgdel" style="font-size:15px;padding:4px 20px 4px 14px">画像を外す</button></div>
 <button class="btn" id="mk">画像を作る</button>
 <div id="out"></div>
-<div class="row hide" id="outbtn"><button class="btn sub" id="share">共有・保存</button><a class="btn sub" id="xshare" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Xで共有</a><a class="btn sub" id="dl" download="gnosia-status.png" style="text-decoration:none">ダウンロード</a></div>
+<div class="row hide" id="outbtn"><a class="btn sub" id="xshare" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Xで共有する</a><a class="btn sub" id="dl" download="gnosia-status.png" style="text-decoration:none">画像を保存</a></div>
 <p class="small hide" id="outhint">スマートフォンでは、画像を長押しして保存できます。</p>
 </div>
 
 <button class="btn sub" id="again">もう一度診断する</button>
+<p class="small" style="text-align:center;margin:8px 0 0">本サイトは『グノーシア』のファンによる非公式の診断です。公式および関係各所とは一切関係ありません。</p>
 </section>
 </div>
 
@@ -315,9 +316,6 @@ async function doMake(){
   $('dl').href=url;const sharePage=new URL(window.location.href);sharePage.hash='';sharePage.searchParams.set('og','2');const shareUrl=sharePage.toString();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:shareUrl}).toString();$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
  }catch(e){out.textContent='シネキャプションを読み込めなかったため、画像を作成できません。フォントファイルを確認してください。';}
 }
-$('share').onclick=async()=>{try{const f=new File([lastBlob],'gnosia-status.png',{type:'image/png'});
- if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else $('outhint').textContent='共有に対応していません。画像を長押しして保存してください。';}catch(e){}};
-
 /* ===== 起動 ===== */
 $('go').onclick=startQuiz;
 $('back').onclick=()=>{if(pos>0){pos--;renderQ();}};
