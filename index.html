@@ -312,7 +312,7 @@ async function doMake(){
  try{const cv=await makeImage(curTab===0?'desc':'char');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));lastBlob=blob;const url=URL.createObjectURL(blob);
   out.innerHTML='';const im=new Image();im.src=url;im.alt='診断結果の画像';out.appendChild(im);
-  $('dl').href=url;const shareUrl=window.location.href.split('#')[0];const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:shareUrl}).toString();$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
+  $('dl').href=url;const sharePage=new URL(window.location.href);sharePage.hash='';sharePage.searchParams.set('og','2');const shareUrl=sharePage.toString();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:shareUrl}).toString();$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
  }catch(e){out.textContent='シネキャプションを読み込めなかったため、画像を作成できません。フォントファイルを確認してください。';}
 }
 $('share').onclick=async()=>{try{const f=new File([lastBlob],'gnosia-status.png',{type:'image/png'});
