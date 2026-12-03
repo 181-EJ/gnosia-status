@@ -24,7 +24,7 @@
 <span class="tag">乗員データ</span>
 <h1>ステータス診断</h1>
 <p>30問に答えると、6つの能力傾向と、いちばん近い乗員がわかります。</p>
-<p class="small">各項目の数値は0〜50です。比較に使う乗員の数値は、攻略サイトのグラフから読み取った概算で、公式の数値ではありません。</p>
+<p class="small">各項目の数値は0〜50です。比較に使う乗員の数値は、グラフから読み取った概算で、公式の数値ではありません。</p>
 <button class="btn" id="go">診断を始める</button>
 </section>
 
@@ -313,7 +313,7 @@ async function doMake(){
  try{const cv=await makeImage(curTab===0?'desc':'char');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));lastBlob=blob;const url=URL.createObjectURL(blob);
   out.innerHTML='';const im=new Image();im.src=url;im.alt='診断結果の画像';out.appendChild(im);
-  $('dl').href=url;const sharePage=new URL(window.location.href);sharePage.hash='';sharePage.searchParams.set('og','2');const shareUrl=sharePage.toString();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText,url:shareUrl}).toString();$('xshare').onclick=async(e)=>{if(navigator.share){e.preventDefault();try{await navigator.share({text:shareText,url:shareUrl});}catch(err){if(err.name!=='AbortError')window.open($('xshare').href,'_blank','noopener');}}};$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
+  $('dl').href=url;const sharePage=new URL(window.location.href);sharePage.hash='';sharePage.searchParams.set('og','2');const shareUrl=sharePage.toString();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='twitter://post?message='+encodeURIComponent(shareText+' '+shareUrl);$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
  }catch(e){out.textContent='シネキャプションを読み込めなかったため、画像を作成できません。フォントファイルを確認してください。';}
 }
 /* ===== 起動 ===== */
