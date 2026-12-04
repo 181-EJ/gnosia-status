@@ -320,7 +320,7 @@ function decodeResultPayload(encoded){
 }
 function makeResultShareUrl(){
  const payload={v:1,s:scores,p:{name:profile.name||'',sex:profile.sex||'',color:profile.color||''}};
- const url=new URL(window.location.href);url.hash='result='+encodeResultPayload(payload);return url.toString();
+ const url=new URL('https://181-ej.github.io/gnosia-status/');url.hash='result='+encodeResultPayload(payload);return url.toString();
 }
 function loadSharedResult(){
  const match=location.hash.match(/^#result=([A-Za-z0-9_-]+)$/);
@@ -346,7 +346,7 @@ async function doMake(){
  try{const cv=await makeImage(curTab===0?'desc':'char');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));lastBlob=blob;const url=URL.createObjectURL(blob);
   out.innerHTML='';const im=new Image();im.src=url;im.alt='診断結果の画像';out.appendChild(im);
-  $('dl').href=url;const shareUrl=makeResultShareUrl();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText+' '+shareUrl);$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
+  $('dl').href=url;const shareUrl=makeResultShareUrl();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText+'\nhttps://gnosia-status.vercel.app/api/share?d='+new URL(shareUrl).hash.slice(8)+'\n予備リンク：'+shareUrl);$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
  }catch(e){out.textContent='シネキャプションを読み込めなかったため、画像を作成できません。フォントファイルを確認してください。';}
 }
 /* ===== 起動 ===== */
