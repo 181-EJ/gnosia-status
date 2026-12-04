@@ -27,7 +27,7 @@ export default async function handler(req) {
   const values = data.s.map(n => Math.round(n));
   const name = typeof data.p?.name === "string" ? data.p.name.slice(0, 20) : "";
   const accent = /^#[0-9a-fA-F]{6}$/.test(data.p?.color || "") ? data.p.color : "#83BCB6";
-  const cx = 390, cy = 320, radius = 150;
+  const cx = 300, cy = 220, radius = 125;
   const points = values.map((value, i) => {
     const angle = -Math.PI / 2 + i * Math.PI / 3;
     const r = radius * value / 50;
@@ -80,7 +80,7 @@ export default async function handler(req) {
               })}
               {axis.map((p, i) => <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="#b9d0d1" strokeWidth="1.5" />)}
               <polygon points={points} fill="#e8708f" fillOpacity="0.35" stroke="#d95e7f" strokeWidth="5" />
-              {axis.map((p, i) => <text key={i} x={cx + Math.cos(-Math.PI / 2 + i * Math.PI / 3) * 205} y={cy + Math.sin(-Math.PI / 2 + i * Math.PI / 3) * 205 + 7} textAnchor="middle" fontSize="20" fill="#25454d">{LABELS[i]}</text>)}
+              {axis.map((p, i) => <text key={i} x={cx + Math.cos(-Math.PI / 2 + i * Math.PI / 3) * 175} y={cy + Math.sin(-Math.PI / 2 + i * Math.PI / 3) * 175 + 7} textAnchor="middle" fontSize="20" fill="#25454d">{LABELS[i]}</text>)}
             </svg>
           </div>
         </div>
