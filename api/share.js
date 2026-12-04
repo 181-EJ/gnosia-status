@@ -38,7 +38,7 @@ export default function handler(req, res) {
   const origin = "https://" + (req.headers["x-forwarded-host"] || req.headers.host);
   const imageUrl = origin + "/api/og?d=" + encodeURIComponent(encoded);
   const resultUrl = SITE_URL + "#result=" + encoded;
-  const sharePageUrl = origin + "/share?d=" + encodeURIComponent(encoded);
+  const sharePageUrl = origin + "/api/share?d=" + encodeURIComponent(encoded);
   const html = `<!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
