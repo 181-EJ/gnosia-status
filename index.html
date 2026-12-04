@@ -253,7 +253,7 @@ function tab(n){document.querySelectorAll('.tabs button').forEach(b=>b.setAttrib
 function buildProfileUI(){
  $('p-sex').innerHTML='';SEXES.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;
   b.onclick=()=>{profile.sex=profile.sex===s?'':s;[...$('p-sex').children].forEach(x=>x.classList.toggle('on',x.textContent===profile.sex));};$('p-sex').appendChild(b);});
- COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[2];b.setAttribute('aria-label',c[1]);
+ COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=c[2];b.dataset.color=c[2];b.setAttribute('aria-label',c[1]);
   b.onclick=()=>{profile.color=profile.color===c[2]?'':c[2];[...$('p-col').children].forEach(x=>x.classList.toggle('on',x===b&&profile.color));
    $('p-colname').textContent=profile.color?c[1]:'';};$('p-col').appendChild(b);});
  $('p-name').oninput=e=>profile.name=e.target.value.trim();
@@ -310,7 +310,7 @@ async function makeImage(mode){
 function encodeResultPayload(payload){
  const bytes=new TextEncoder().encode(JSON.stringify(payload));
  let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
- return btoa(binary).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+ return btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 }
 function decodeResultPayload(encoded){
  const base=encoded.replace(/-/g,'+').replace(/_/g,'/');
@@ -334,7 +334,7 @@ function loadSharedResult(){
   profile.color=COLORS.some(c=>c[2]===p.color)?p.color:'';
   $('p-name').value=profile.name;
   [...$('p-sex').children].forEach(b=>b.classList.toggle('on',b.textContent===profile.sex));
-  [...$('p-col').children].forEach(b=>b.classList.toggle('on',b.style.background===profile.color));
+  [...$('p-col').children].forEach(b=>b.classList.toggle('on',b.dataset.color===profile.color));
   const selected=COLORS.find(c=>c[2]===profile.color);$('p-colname').textContent=selected?selected[1]:'';
   buildResult();show('s-res');tab(0);
   $('modehint').textContent='共有された診断結果を表示しています。アイコン画像は共有データに含まれません。';
