@@ -179,10 +179,7 @@ function calcScores(ans){ // ans[質問番号]=選択肢の番号0〜4
  const sum=[0,0,0,0,0,0];
  QUESTIONS.forEach((q,i)=>{let p=CHOICE_SCORE[ans[i]]; if(q[1]) p=4-p; sum[q[0]]+=p;});
  FORCED.forEach((f,j)=>{const p=FC_PTS[ans[QUESTIONS.length+j]];sum[f[0]]+=p;sum[f[1]]+=4-p;});
- const raw=sum.map((s,k)=>MAXV*Math.pow(s/MAXPTS[k],SCORE_POWER[k]));
- // 既存キャラクター14人の平均値を基準に、平均からの差を5%だけ縮める
- const averages=STATS.map((_,k)=>CHARS.reduce((total,c)=>total+c[1][k],0)/CHARS.length);
- return raw.map((value,k)=>averages[k]+(value-averages[k])*0.95);
+ return sum.map((s,k)=>MAXV*Math.pow(s/MAXPTS[k],SCORE_POWER[k]));
 }
 function calcRanking(v){ // 距離→類似度。同率はデータ順(安定ソート)
  return CHARS.map((c,i)=>{const d=Math.sqrt(c[1].reduce((a,x,k)=>a+(x-v[k])**2,0));
