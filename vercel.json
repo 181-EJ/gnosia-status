@@ -1,7 +1,1 @@
-{
-  "functions": {
-    "api/og.jsx": {
-      "runtime": "edge"
-    }
-  }
-}
+{}
