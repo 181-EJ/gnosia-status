@@ -35,8 +35,10 @@ export default function handler(req, res) {
   const name = typeof data.p?.name === "string" ? data.p.name.slice(0, 20) : "";
   const title = name ? name + "さんの診断結果｜グノーシア ステータス診断" : "グノーシア ステータス診断｜診断結果";
   const description = labels.map((label, i) => label + " " + values[i]).join("・");
-  const imageUrl = "https://SHARE_SERVICE_DOMAIN/api/og?d=" + encodeURIComponent(encoded);
+  const origin = "https://" + (req.headers["x-forwarded-host"] || req.headers.host);
+  const imageUrl = origin + "/api/og?d=" + encodeURIComponent(encoded);
   const resultUrl = SITE_URL + "#result=" + encoded;
+  const sharePageUrl = origin + "/share?d=" + encodeURIComponent(encoded);
   const html = `<!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45,7 +47,7 @@ export default function handler(req, res) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${escapeHtml("https://SHARE_SERVICE_DOMAIN/share?d=" + encodeURIComponent(encoded))}">
+<meta property="og:url" content="${escapeHtml(sharePageUrl)}">
 <meta property="og:image" content="${escapeHtml(imageUrl)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
