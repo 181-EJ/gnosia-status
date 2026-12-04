@@ -7,7 +7,7 @@ export default async function handler(req){
  try {const d=new URL(req.url).searchParams.get('d');if(!d||d.length>3000||!/^[A-Za-z0-9_-]+$/.test(d))throw 0;data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(data.v!==1||!Array.isArray(data.s)||data.s.length!==6||!data.s.every(n=>Number.isFinite(n)&&n>=0&&n<=50))throw 0;}catch{return new Response('Invalid result',{status:400});}
  const accent=/^#[0-9a-f]{6}$/i.test(data.p?.color||'')?data.p.color:'#83BCB6';
  const name=typeof data.p?.name==='string'?data.p.name.slice(0,20):'';
- const font=await fetch(new URL('/fonts/cinecaption.ttf',req.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+ const font=await fetch(new URL('/style.css',req.url)).then(async r=>{if(!r.ok)return null;const m=(await r.text()).match(/data:font\/ttf;base64,([A-Za-z0-9+/=]+)/);return m?Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)).buffer:null;}).catch(()=>null);
  const vals=data.s.map(Math.round);
  const rows=vals.map((v,i)=>h('div',{display:'flex',alignItems:'center',gap:16,fontSize:26,height:55},[h('div',{display:'flex',width:160},labels[i]),h('div',{display:'flex',width:300,height:18,background:'#dce9e9'},h('div',{display:'flex',width:v*6,height:18,background:accent},'')),h('div',{display:'flex',width:60},String(v))]));
  const pt=(v,i)=>{const a=-Math.PI/2+i*Math.PI/3;return [230+Math.cos(a)*v*3.4,220+Math.sin(a)*v*3.4].join(',')};
