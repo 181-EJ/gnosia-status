@@ -307,13 +307,46 @@ async function makeImage(mode){
  g.fillStyle='#e8708f';g.font='38px '+FF;g.fillText('類似度 '+t.sim.toFixed(1)+'%',840,812);
  return cv;
 }
+function encodeResultPayload(payload){
+ const bytes=new TextEncoder().encode(JSON.stringify(payload));
+ let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+ return btoa(binary).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+}
+function decodeResultPayload(encoded){
+ const base=encoded.replace(/-/g,'+').replace(/_/g,'/');
+ const binary=atob(base.padEnd(Math.ceil(base.length/4)*4,'='));
+ const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
+function makeResultShareUrl(){
+ const payload={v:1,s:scores,p:{name:profile.name||'',sex:profile.sex||'',color:profile.color||''}};
+ const url=new URL(window.location.href);url.hash='result='+encodeResultPayload(payload);return url.toString();
+}
+function loadSharedResult(){
+ const match=location.hash.match(/^#result=([A-Za-z0-9_-]+)$/);
+ if(!match)return;
+ try{
+  const data=decodeResultPayload(match[1]);
+  if(data.v!==1||!Array.isArray(data.s)||data.s.length!==STATS.length||!data.s.every(x=>Number.isFinite(x)&&x>=0&&x<=MAXV))throw new Error('invalid');
+  scores=data.s;ranking=calcRanking(scores);
+  const p=data.p||{};profile.name=typeof p.name==='string'?p.name.slice(0,20):'';
+  profile.sex=SEXES.includes(p.sex)?p.sex:'';
+  profile.color=COLORS.some(c=>c[2]===p.color)?p.color:'';
+  $('p-name').value=profile.name;
+  [...$('p-sex').children].forEach(b=>b.classList.toggle('on',b.textContent===profile.sex));
+  [...$('p-col').children].forEach(b=>b.classList.toggle('on',b.style.background===profile.color));
+  const selected=COLORS.find(c=>c[2]===profile.color);$('p-colname').textContent=selected?selected[1]:'';
+  buildResult();show('s-res');tab(0);
+  $('modehint').textContent='共有された診断結果を表示しています。アイコン画像は共有データに含まれません。';
+ }catch(e){console.warn('共有された診断結果を読み込めませんでした',e);}
+}
 let lastBlob=null;
 async function doMake(){
  const out=$('out');out.textContent='作成中…';
  try{const cv=await makeImage(curTab===0?'desc':'char');
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));lastBlob=blob;const url=URL.createObjectURL(blob);
   out.innerHTML='';const im=new Image();im.src=url;im.alt='診断結果の画像';out.appendChild(im);
-  $('dl').href=url;const sharePage=new URL(window.location.href);sharePage.hash='';sharePage.searchParams.set('og','2');const shareUrl=sharePage.toString();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText+' '+shareUrl);$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
+  $('dl').href=url;const shareUrl=makeResultShareUrl();const shareText='グノーシア ステータス診断をしてみました！';$('xshare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText+' '+shareUrl);$('outbtn').classList.remove('hide');$('outhint').classList.remove('hide');
  }catch(e){out.textContent='シネキャプションを読み込めなかったため、画像を作成できません。フォントファイルを確認してください。';}
 }
 /* ===== 起動 ===== */
@@ -324,6 +357,7 @@ $('mk').onclick=doMake;
 $('cmp').onchange=drawTabs;$('cmpon').onchange=drawTabs;
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(+b.dataset.t));
 buildProfileUI();
+loadSharedResult();
 </script>
 </body>
 </html>
