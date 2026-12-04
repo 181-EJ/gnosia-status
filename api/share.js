@@ -36,9 +36,11 @@ export default function handler(req, res) {
   const title = name ? name + "さんの診断結果｜グノーシア ステータス診断" : "グノーシア ステータス診断｜診断結果";
   const description = labels.map((label, i) => label + " " + values[i]).join("・");
   const origin = "https://" + (req.headers["x-forwarded-host"] || req.headers.host);
-  const imageUrl = origin + "/api/og?d=" + encodeURIComponent(encoded);
+  const candidate = url.searchParams.get("img") || "";
+  let imageUrl = origin + "/api/og?d=" + encodeURIComponent(encoded);
+  try { const u = new URL(candidate); if(u.protocol==="https:" && /^[a-z0-9]+\.public\.blob\.vercel-storage\.com$/i.test(u.hostname) && /^\/results\/[a-f0-9]{64}\.png$/.test(u.pathname) && !u.search && !u.hash) imageUrl=u.href; } catch {}
   const resultUrl = SITE_URL + "#result=" + encoded;
-  const sharePageUrl = origin + "/api/share?d=" + encodeURIComponent(encoded);
+  const sharePageUrl = origin + "/api/share?d=" + encodeURIComponent(encoded) + (candidate ? "&img="+encodeURIComponent(candidate) : "");
   const html = `<!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -49,8 +51,7 @@ export default function handler(req, res) {
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${escapeHtml(sharePageUrl)}">
 <meta property="og:image" content="${escapeHtml(imageUrl)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
